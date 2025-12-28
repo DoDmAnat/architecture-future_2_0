@@ -1,0 +1,55 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_LEFT_RIGHT()
+
+Person(clinic_operator, "Медработник", "Взаимодействие с клиническими данными пациентов")
+Person(bank_officer, "Сотрудник банка", "Управление финансовыми инструментами")
+Person(data_steward, "Куратор данных", "Ответственный за качество доменных витрин")
+Person(pharma_partner, "Фарм-партнер", "Мониторинг логистических цепочек")
+
+System_Boundary(future_cloud_platform, "Платформа Future 2.0") {
+  Container(digital_entry_point, "Единый веб-интерфейс", "Next.js + BFF", "Агрегатор клиентских сценариев")
+  Container(medical_service_api, "Медицинский бэкенд", "Go + gRPC", "Обработка медицинских доменных сущностей")
+  Container(fintech_service_api, "Финансовый бэкенд", "Java + Spring", "Проведение транзакций, кредитование и KYC")
+  Container(event_backbone, "Шина событий", "Kafka + Schema Registry", "Узел распределения потоковых данных")
+  Container(streaming_etl_engine, "Процессор потоков", "Apache Flink", "Преобразование сырых событий в аналитические слои")
+  Container(data_mesh_storage, "Хранилище Data Mesh", "Lakehouse + dbt + Delta", "Реестр продуктов данных и долгосрочное хранение")
+  Container(self_service_portal, "Портал аналитики", "React + GraphQL Gateway", "Инструментарий для создания выборок и отчетов")
+  Container(ai_compute_hub, "AI-лаборатория", "Python ML Platform", "Жизненный цикл моделей машинного обучения")
+  Container(observability_suite, "Система мониторинга", "Prometheus + Loki + Tempo", "Сбор метрик, логов и трассировок")
+  Container(compatibility_layer, "Шлюз совместимости", "SQL Server 2008 + Camel", "Прокси для взаимодействия с унаследованным DWH")
+}
+
+System_Ext(external_pharma_cloud, "Облако поставщиков", "REST/SFTP", "Внешние системы фарм-компаний")
+System_Ext(iot_sensor_network, "Сеть мед-устройств", "MQTT", "Потоки данных с медицинского оборудования")
+System_Ext(payment_networks, "Платежные шлюзы", "ISO 8583", "Процессинг банковских карт")
+
+Rel(clinic_operator, digital_entry_point, "Ведение пациентов, просмотр аналитики")
+Rel(bank_officer, fintech_service_api, "Настройка финансовых условий")
+Rel(data_steward, self_service_portal, "Конфигурирование витрин данных")
+Rel(pharma_partner, event_backbone, "Передача статусов отгрузки", "Domain Events")
+
+Rel(digital_entry_point, medical_service_api, "REST/gRPC")
+Rel(digital_entry_point, fintech_service_api, "REST/gRPC")
+Rel(medical_service_api, event_backbone, "Генерация событий медицинского профиля")
+Rel(fintech_service_api, event_backbone, "Публикация финансовых транзакций")
+Rel(iot_sensor_network, event_backbone, "Стриминг телеметрии", "MQTT gateway")
+
+Rel(event_backbone, streaming_etl_engine, "Передача потока сообщений")
+Rel(streaming_etl_engine, data_mesh_storage, "Наполнение Delta-таблиц", "Delta tables")
+Rel(data_mesh_storage, self_service_portal, "SQL/GraphQL", "Предоставление доступа к витринам")
+Rel(ai_compute_hub, event_backbone, "Захват признаков в реальном времени", "Feature streams")
+Rel(ai_compute_hub, data_mesh_storage, "Обогащение данными")
+Rel(self_service_portal, compatibility_layer, "read-only", "Доступ к историческим данным")
+Rel(fintech_service_api, payment_networks, "ISO 8583", "Обработка платежей")
+Rel(external_pharma_cloud, compatibility_layer, "batch export", "Этап миграции")
+Rel(observability_suite, event_backbone, "Сбор телеметрии шины")
+
+Boundary(target_state_note, "Целевое состояние (3 года)") {
+  Container(global_event_hub, "Узел доменных событий", "Kafka + AsyncAPI", "Унифицированный интерфейс взаимодействия")
+}
+
+Rel(global_event_hub, compatibility_layer, "Замещает функции шлюза", "поэтапная декоммиссия")
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml
+left to right direction
+skinparam rectangle {
+  BackgroundColor #fafafa
+}
+skinparam note {
+  BackgroundColor #fff8e1
+}
+
+rectangle "Путь пациента" as patient_flow {
+  hexagon "Событие:\npatient_registered" as e_patient_registered
+  hexagon "Событие:\nclinical_case_opened" as e_case_opened
+  hexagon "Событие:\nclinical_observation_captured" as e_observation
+  hexagon "Событие:\ncase_closed" as e_case_closed
+}
+
+rectangle "ИИ-анализ" as ai_analysis {
+  hexagon "Событие:\nai_study_submitted" as e_ai_submitted
+  hexagon "Событие:\nai_report_published" as e_ai_report
+}
+
+rectangle "Кредитный контур" as credit_flow {
+  hexagon "Событие:\ncredit_application_created" as e_credit_app
+  hexagon "Событие:\ncredit_contract_created" as e_credit_created
+  hexagon "Событие:\npayment_schedule_generated" as e_schedule
+  hexagon "Событие:\ninstalment_paid" as e_payment
+}
+
+rectangle "Платежи" as payment_ops {
+  hexagon "Событие:\npayment_authorized" as e_pay_auth
+  hexagon "Событие:\npayment_settled" as e_pay_settled
+}
+
+rectangle "Снабжение" as pharma_supply {
+  hexagon "Событие:\ndrug_batch_dispatched" as e_batch_dispatch
+  hexagon "Событие:\ndrug_batch_received" as e_batch_received
+}
+
+rectangle "Дата-продукты" as mesh_outputs {
+  hexagon "Событие:\ndata_product_published" as e_product_published
+  hexagon "Событие:\ndata_quality_alert_raised" as e_dq_alert
+}
+
+rectangle "Клиентский профиль" as client_360 {
+  hexagon "Событие:\ncustomer_segment_updated" as e_segment
+  hexagon "Событие:\nengagement_campaign_triggered" as e_campaign
+}
+
+e_patient_registered --> e_credit_app : "Правило: Предложить кредит"
+e_credit_app --> e_credit_created : "Команда: approve_credit"
+e_credit_created --> e_schedule
+e_schedule --> e_pay_auth
+e_pay_auth --> e_pay_settled
+e_pay_settled --> e_payment
+e_payment --> e_case_closed : "Правило: Разблокировать документы выписки"
+
+e_case_opened --> e_ai_submitted : "Команда: request_ai_study"
+e_ai_submitted --> e_ai_report
+e_ai_report --> e_observation : "Правило: Добавить выводы ИИ в карту"
+
+e_batch_dispatch --> e_batch_received
+e_batch_received --> e_observation : "Правило: Обновить статус наличия препаратов"
+
+e_case_closed --> e_product_published : "Команда: publish_case_kpi"
+e_pay_settled --> e_product_published : "Обновление финансовых витрин"
+e_ai_report --> e_product_published : "Сбор диагностических признаков"
+e_product_published --> e_segment
+e_segment --> e_campaign
+e_dq_alert --> e_campaign : "Стоп кампании при падении качества данных"
+
+note bottom
+Ключевые факты фиксируются событиями, цепочки реакций реализуются через политики и команды.
+События из Kafka позволяют доменам реагировать на изменения состояния системы в реальном времени.
+end note
+
+@enduml
