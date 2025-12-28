@@ -1,0 +1,57 @@
+@startuml
+skinparam rectangle {
+  BackgroundColor<<Core>> #e1f5fe
+  BackgroundColor<<Supporting>> #e8f5e9
+  BackgroundColor<<Generic>> #f3e5f5
+  BorderColor Black
+}
+
+rectangle "Медицинское обслуживание\n(Клинические операции)" <<Core>> as patient_care
+rectangle "ИИ-диагностика\n(Управление моделями)" <<Supporting>> as diagnostics_ai
+rectangle "Фарм-логистика\n(Снабжение)" <<Supporting>> as pharma_supply
+rectangle "Финтех-кредитование\n(Риски и займы)" <<Core>> as fintech_lending
+rectangle "Биллинг и расчеты\n(Казначейство)" <<Supporting>> as billing_payments
+rectangle "Платформа Data Mesh\n(Дата-продукты)" <<Generic>> as data_mesh_platform
+rectangle "Безопасность и комплаенс\n(Управление)" <<Generic>> as compliance_trust
+rectangle "Профиль клиента 360\n(Маркетинг)" <<Supporting>> as customer_360
+
+patient_care -down-> diagnostics_ai : Клинические данные\nСобытия (Kafka)
+diagnostics_ai -down-> patient_care : Аналитические выводы ИИ\n(Команды/Запросы)
+patient_care -down-> pharma_supply : План лечения\nИнтерфейс API
+pharma_supply -down-> patient_care : Наличие партий\nПоток событий
+patient_care -down-> fintech_lending : Оценка стоимости терапии\nКоманда
+fintech_lending -down-> billing_payments : График платежей сформирован\nСобытие
+billing_payments -down-> fintech_lending : Оплата подтверждена\nСобытие
+fintech_lending -down-> data_mesh_platform : Кредитный договор создан\nПоток событий
+billing_payments -down-> data_mesh_platform : Баланс сведен\nПоток событий
+patient_care -down-> data_mesh_platform : Клинический случай закрыт\nПоток событий
+diagnostics_ai -down-> data_mesh_platform : Отчет ИИ опубликован\nПоток событий
+pharma_supply -down-> data_mesh_platform : Партия лекарств принята\nПоток событий
+
+data_mesh_platform -down-> compliance_trust : Реестр политик и контрактов
+compliance_trust -down-> data_mesh_platform : Решения по доступу, аудит связей
+
+customer_360 -down-> patient_care : Программы лояльности\nAPI
+customer_360 -down-> fintech_lending : Предложения по кросс-продажам\nСобытие
+customer_360 -down-> data_mesh_platform : Сегмент клиента обновлен\nСобытие
+
+note right of patient_care
+Ограниченные контексты домена:
+- Профиль пациента
+- Клинический случай
+- Планирование визитов
+end note
+
+note right of fintech_lending
+Контексты (Bounded Contexts):
+- Оформление кредитов
+- Проверки KYC/KYB
+- Скоринг рисков
+end note
+
+note right of data_mesh_platform
+Включает реестры, политики, портал самообслуживания
+и типовые шаблоны обработки данных
+end note
+
+@enduml

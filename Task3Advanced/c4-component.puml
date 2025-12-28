@@ -1,0 +1,32 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_TOP_DOWN()
+
+Container_Boundary(data_portal, "Портал самообслуживания") {
+    Component(auth_gateway, "Шлюз безопасности", "Keycloak Adapter", "Проверка сессий, mTLS и контроль области доступа")
+    Component(query_orchestrator, "Диспетчер запросов", "Go + GraphQL", "Маршрутизация вызовов и наложение политик фильтрации")
+    Component(catalog_interface, "Навигатор данных", "React + Apollo", "Поиск по реестру дата-продуктов и аудит метаданных")
+    Component(report_constructor, "Дизайнер аналитики", "React + Vega", "Сборка кастомных дашбордов и выгрузка результатов")
+    Component(notebook_gateway, "Среда вычислений", "JupyterHub", "Запуск изолированных сред анализа внутри доменных зон")
+    Component(audit_ledger, "Регистратор активности", "Kafka + ClickHouse", "Фиксация операций и формирование метрик для FinOps")
+}
+
+Container_Ext(mesh_back, "Платформа Data Mesh", "Lakehouse + dbt", "Репозиторий схем и готовые аналитические наборы")
+Container_Ext(corp_idp, "Корпоративный IdP", "AD/IDO", "Централизованная аутентификация сотрудников")
+Container_Ext(alert_manager, "Служба оповещений", "Opsgenie", "Рассылка уведомлений при нарушении SLA")
+
+Rel(auth_gateway, corp_idp, "OIDC / SAML")
+Rel(query_orchestrator, mesh_back, "Trino/Presto + Delta Sharing", "Выполнение запросов и получение выборок")
+Rel(catalog_interface, mesh_back, "GraphQL federation", "Сбор описаний, схем и параметров SLA")
+Rel(report_constructor, query_orchestrator, "GraphQL")
+Rel(notebook_gateway, query_orchestrator, "Подписанные ссылки на данные")
+Rel(report_constructor, audit_ledger, "Запись событий обращения")
+Rel(query_orchestrator, audit_ledger, "Логирование транзакций")
+Rel(audit_ledger, alert_manager, "Сигналы о сбоях SLA", "Webhooks")
+
+Rel(data_steward, catalog_interface, "Управление каталогом продуктов")
+Rel(data_steward, report_constructor, "Подготовка типовой отчетности")
+Rel(clinic_user, report_constructor, "Использование аналитики", "Role-based filters")
+
+@enduml
